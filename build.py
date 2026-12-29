@@ -692,8 +692,7 @@ def tarjeta_casa(ctx, slug):
         precio = '<span class="precio">$%s<small>%s</small></span>' % (
             format(precio_min, ",d").replace(",", ","), e(L["ui"]["por_noche"]))
     else:
-        precio = '<span class="precio" style="font-size:15px;font-family:var(--sans);color:var(--arena)">%s</span>' % \
-                 e(L["ui"]["precio_pendiente"])
+        precio = '<span class="precio sin-tarifa">%s</span>' % e(L["ui"]["precio_pendiente"])
 
     meta = d["lugar"]
     if f.get("recamaras"):
@@ -706,7 +705,7 @@ def tarjeta_casa(ctx, slug):
     <h3>{e(d['nombre'])}</h3>
     <p class="meta">{e(meta)}</p>
     <p>{e(d['resumen'])}</p>
-    <div class="pie">
+    <div class="remate">
       {precio}
       <a class="enlace" href="{pre}{slug}.html">{e(L['ui']['ver_mas'])}</a>
     </div>
