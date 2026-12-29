@@ -15,6 +15,7 @@ import os
 import re
 import shutil
 import html as _html
+import urllib.parse as _url
 from datetime import date, datetime
 
 RAIZ = os.path.dirname(os.path.abspath(__file__))
@@ -48,6 +49,17 @@ def leer_json(nombre):
 def e(s):
     """Escapa texto para meterlo en HTML."""
     return _html.escape(str("" if s is None else s), quote=True)
+
+
+def enlace_wa(cfg, L):
+    """El enlace de WhatsApp, con el mensaje ya escrito en el chat.
+    El del calendario no pasa por aqui: ese arma la solicitud con las fechas."""
+    numero = str(cfg.get("whatsapp") or "")
+    mensaje = (L.get("ui") or {}).get("wa_mensaje") or ""
+    url = "https://wa.me/" + numero
+    if mensaje:
+        url += "?text=" + _url.quote(mensaje)
+    return e(url)
 
 
 def parrafos(texto, clase="lead"):
@@ -301,7 +313,7 @@ def pie(ctx):
         items = "".join('<li><a href="%s%s">%s</a></li>' % (pre, u, e(t)) for t, u in c["enlaces"])
         cols += '<div><h4>%s</h4><ul>%s</ul></div>' % (e(c["titulo"]), items)
 
-    wa = 'https://wa.me/%s' % e(cfg.get("whatsapp", ""))
+    wa = enlace_wa(cfg, L)
     contacto = '<div><h4>%s</h4><ul>' % e(L["pie"]["contacto_titulo"])
     contacto += '<li><a href="%s" rel="noopener" target="_blank">WhatsApp</a></li>' % wa
     if cfg.get("correo"):
@@ -960,7 +972,7 @@ def pagina_inicio(ctx):
     if not posts:
         posts = '<p class="nota">%s</p>' % e(L["diario_pagina"]["vacio"])
 
-    wa = "https://wa.me/" + e(ctx["cfg"].get("whatsapp", ""))
+    wa = enlace_wa(ctx["cfg"], ctx["L"])
 
     cuerpo = f"""<main id="contenido">
 
@@ -1373,7 +1385,7 @@ def pagina_experiencias(ctx):
     </article>"""
 
     horario = "".join('<div class="h"><time>%s</time><p>%s</p></div>' % (e(a), e(b)) for a, b in E["dia"])
-    wa = "https://wa.me/" + e(ctx["cfg"].get("whatsapp", ""))
+    wa = enlace_wa(ctx["cfg"], ctx["L"])
 
     cuerpo = f"""<main id="contenido">
 
@@ -1505,7 +1517,7 @@ def pagina_entrada(ctx, entrada):
 def pagina_reservar(ctx):
     L, base = ctx["L"], ctx["base"]
     R = L["reservar"]
-    wa = "https://wa.me/" + e(ctx["cfg"].get("whatsapp", ""))
+    wa = enlace_wa(ctx["cfg"], ctx["L"])
 
     politicas = "".join("<tr><th>%s</th><td>%s</td></tr>" % (e(a), e(b)) for a, b in R["politicas"])
 
